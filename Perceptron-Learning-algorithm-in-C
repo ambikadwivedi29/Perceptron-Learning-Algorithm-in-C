@@ -1,0 +1,71 @@
+#include <stdio.h>
+#define EPOCHS 10
+#define LEARNING_RATE 0.1
+
+int activation(float sum) {
+    return (sum >= 0) ? 1 : 0;
+}
+
+int main() {
+    // Training data
+    float inputs[6][2] = {
+        {2, 50},
+        {5, 60},
+        {8, 85},
+        {6, 80},
+        {1, 30},
+        {9, 90}
+    };
+
+    int outputs[6] = {0, 0, 1, 1, 0, 1};
+    int n = 6;
+
+    // Initialize weights and bias
+    float w1 = 0.0, w2 = 0.0, bias = 0.0;
+
+    printf("Initial Weights: w1=%.2f, w2=%.2f, bias=%.2f\n", w1, w2, bias);
+
+    // Training loop
+    for (int epoch = 1; epoch <= EPOCHS; epoch++) {
+        printf("\nEpoch %d\n", epoch);
+        for (int i = 0; i < n; i++) {
+            float x1 = inputs[i][0];
+            float x2 = inputs[i][1];
+            int y_true = outputs[i];
+
+            float sum = w1 * x1 + w2 * x2 + bias;
+            int y_pred = activation(sum);
+            int error = y_true - y_pred;
+
+            // Update rule
+            w1 += LEARNING_RATE * error * x1;
+            w2 += LEARNING_RATE * error * x2;
+            bias += LEARNING_RATE * error;
+
+            printf("Data %d => Error: %d | Updated w1=%.2f, w2=%.2f, bias=%.2f\n",
+                   i+1, error, w1, w2, bias);
+        }
+    }
+
+    printf("\nFinal Weights: w1=%.2f, w2=%.2f, bias=%.2f\n", w1, w2, bias);
+
+    // Predictions on training data
+    printf("\nPredictions on training data:\n");
+    for (int i = 0; i < n; i++) {
+        float sum = w1 * inputs[i][0] + w2 * inputs[i][1] + bias;
+        int y_pred = activation(sum);
+        printf("Student %d => Predicted: %d | Actual: %d\n", i+1, y_pred, outputs[i]);
+    }
+
+    // Test new data
+    float new_x1, new_x2;
+    printf("\nEnter Study Hours and Attendance: ");
+    scanf("%f %f", &new_x1, &new_x2);
+
+    float result = w1 * new_x1 + w2 * new_x2 + bias;
+    int prediction = activation(result);
+
+    printf("Prediction for new student: %s\n", (prediction == 1) ? "PASS" : "FAIL");
+
+    return 0;
+}
